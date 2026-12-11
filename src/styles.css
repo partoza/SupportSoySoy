@@ -470,8 +470,9 @@ body,
   }
 }
 
-/* Louie Quote Section — Minimalist Black Background & Deep Black Shadow Vignette */
+/* Quote Sections — Minimalist Black Background & Deep Black Shadow Vignette */
 .quote-section {
+  position: relative;
   width: 100%;
   min-height: 100vh;
   min-height: 100svh;

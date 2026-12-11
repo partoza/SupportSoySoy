@@ -13,6 +13,29 @@ const PEOPLE = [
   { id: 'nolan', label: 'Nolan' },
 ];
 
+const QUOTES = [
+  {
+    id: 'louie-quote',
+    person: 'soy',
+    quote: 'Nothing Last Forever, We Can Change the Future.',
+    author: '-Louie (soy2x), 2026',
+    alt: 'Louie (soy2x)',
+    ariaLabel: 'Quote from Louie (soy2x)',
+    nextTargetId: 'nolan-quote',
+    nextAriaLabel: "Scroll to Nolan's quote",
+  },
+  {
+    id: 'nolan-quote',
+    person: 'nolan',
+    quote: 'Come to the Dark Abyss, and I will lead you to victory',
+    author: '-Nolan 2026',
+    alt: 'Nolan',
+    ariaLabel: 'Quote from Nolan',
+    nextTargetId: null,
+    nextAriaLabel: null,
+  },
+];
+
 const STORAGE_PREFIX = 'supportsoy2_photo_';
 const MARQUEE_PHRASES = [
   { text: 'GO SOY SOY, GO NOLAN', Icon: Star },
@@ -147,6 +170,95 @@ function PortraitCard({ person, label, src, isSaving, onSelectFile }) {
   );
 }
 
+function QuoteSection({
+  id,
+  quote,
+  author,
+  alt,
+  ariaLabel,
+  src,
+  fallbackSrc,
+  needsRotate,
+  nextTargetId,
+  nextAriaLabel,
+}) {
+  const sectionRef = useRef(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node) return undefined;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setVisible(true);
+          }
+        }
+      },
+      { threshold: 0.2 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [needsRotate]);
+
+  return (
+    <section
+      ref={sectionRef}
+      id={id}
+      className={`quote-section${visible ? ' is-visible' : ''}`}
+      aria-label={ariaLabel}
+    >
+      <div className="quote-stage">
+        <div className="quote-content">
+          <span className="quote-mark" aria-hidden="true">
+            &ldquo;
+          </span>
+          <blockquote className="quote-text">
+            &ldquo;{quote}&rdquo;
+          </blockquote>
+          <p className="quote-author">{author}</p>
+        </div>
+
+        <div className="quote-visual" aria-hidden="true">
+          <div className="quote-portrait-shadow">
+            <img
+              src={src || fallbackSrc}
+              alt={alt}
+              onError={(e) => {
+                if (fallbackSrc && e.currentTarget.src !== fallbackSrc) {
+                  e.currentTarget.src = fallbackSrc;
+                }
+              }}
+            />
+            <div className="quote-portrait-vignette" />
+          </div>
+        </div>
+      </div>
+
+      {nextTargetId ? (
+        <button
+          type="button"
+          className="scroll-cue"
+          aria-label={nextAriaLabel}
+          onClick={() =>
+            document.getElementById(nextTargetId)?.scrollIntoView({ behavior: 'smooth' })
+          }
+        >
+          <span className="scroll-cue-line" aria-hidden="true" />
+        </button>
+      ) : null}
+    </section>
+  );
+}
+
 export default function App() {
   const [photos, setPhotos] = useState(() => ({
     soy: readLocalCache('soy') || DEFAULT_PHOTOS.soy,
@@ -162,8 +274,6 @@ export default function App() {
 
   const rotatePhoneRef = useRef(null);
   const toastTimerRef = useRef(null);
-  const quoteSectionRef = useRef(null);
-  const [quoteVisible, setQuoteVisible] = useState(false);
 
   const showToast = useCallback((message) => {
     setToastMessage(message);
@@ -231,31 +341,6 @@ export default function App() {
       rotatePhoneRef.current?.play?.();
     }, 2800);
     return () => window.clearInterval(timer);
-  }, [needsRotate]);
-
-  // Trigger smooth reveal animation when Louie's quote section enters view
-  useEffect(() => {
-    const node = quoteSectionRef.current;
-    if (!node) return undefined;
-
-    if (typeof IntersectionObserver === 'undefined') {
-      setQuoteVisible(true);
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setQuoteVisible(true);
-          }
-        }
-      },
-      { threshold: 0.2 }
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
   }, [needsRotate]);
 
   // Save uploaded image both to Node.js local disk (/api/photos/:person) and localStorage
@@ -395,46 +480,28 @@ export default function App() {
             className="scroll-cue"
             aria-label="Scroll to Louie's quote"
             onClick={() =>
-              quoteSectionRef.current?.scrollIntoView({ behavior: 'smooth' })
+              document.getElementById('louie-quote')?.scrollIntoView({ behavior: 'smooth' })
             }
           >
             <span className="scroll-cue-line" aria-hidden="true" />
           </button>
         </div>
 
-        <section
-          ref={quoteSectionRef}
-          id="louie-quote"
-          className={`quote-section${quoteVisible ? ' is-visible' : ''}`}
-          aria-label="Quote from Louie (soy2x)"
-        >
-          <div className="quote-stage">
-            <div className="quote-content">
-              <span className="quote-mark" aria-hidden="true">
-                &ldquo;
-              </span>
-              <blockquote className="quote-text">
-                &ldquo;Nothing Last Forever, We Can Change the Future.&rdquo;
-              </blockquote>
-              <p className="quote-author">-Louie (soy2x), 2026</p>
-            </div>
-
-            <div className="quote-visual" aria-hidden="true">
-              <div className="quote-portrait-shadow">
-                <img
-                  src={photos.soy || DEFAULT_PHOTOS.soy}
-                  alt="Louie (soy2x)"
-                  onError={(e) => {
-                    if (e.currentTarget.src !== DEFAULT_PHOTOS.soy) {
-                      e.currentTarget.src = DEFAULT_PHOTOS.soy;
-                    }
-                  }}
-                />
-                <div className="quote-portrait-vignette" />
-              </div>
-            </div>
-          </div>
-        </section>
+        {QUOTES.map((item) => (
+          <QuoteSection
+            key={item.id}
+            id={item.id}
+            quote={item.quote}
+            author={item.author}
+            alt={item.alt}
+            ariaLabel={item.ariaLabel}
+            src={photos[item.person]}
+            fallbackSrc={DEFAULT_PHOTOS[item.person]}
+            needsRotate={needsRotate}
+            nextTargetId={item.nextTargetId}
+            nextAriaLabel={item.nextAriaLabel}
+          />
+        ))}
 
         {toastMessage ? (
           <div className="save-toast" role="status" aria-live="polite">
