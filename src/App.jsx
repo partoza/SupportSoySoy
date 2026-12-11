@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Camera, Phone, Saved, Star, Trophy } from 'jiggicons-react';
+import { Camera, Megaphone, Phone, Saved, Star, Trophy } from 'jiggicons-react';
 import defaultSoyPhoto from '../images/soy.jpg';
 import defaultNolanPhoto from '../images/nolan.jpg';
 import louieQuotePhoto from '../images/louie-quote.jpg';
 import nolanQuotePhoto from '../images/nolan-quote.jpg';
 import duoFullbodyPhoto from '../images/duo-fullbody.jpg';
+import benhardSupportPhoto from '../images/benhard-support.jpg';
+import jeoSupportPhoto from '../images/jeo-support.jpg';
 
 const DEFAULT_PHOTOS = {
   soy: louieQuotePhoto,
@@ -32,14 +34,14 @@ const HERO_SLIDES = [
   },
   {
     id: 'slide-nolan',
-    tabLabel: 'Nolan',
+    tabLabel: 'Ajman',
     person: 'nolan',
     layout: 'individual',
     eyebrow: 'MR. CAED 2026 · INDIVIDUAL',
-    title: 'NOLAN',
+    title: 'AJMAN',
     subtitle: 'LEAD TO VICTORY',
     caption: 'COME TO THE DARK ABYSS, AND I WILL LEAD YOU TO VICTORY',
-    alt: 'Nolan — Mr. CAED 2026',
+    alt: 'Ajman — Mr. CAED 2026',
     defaultImage: nolanQuotePhoto,
   },
   {
@@ -48,16 +50,16 @@ const HERO_SLIDES = [
     person: null,
     layout: 'duo',
     eyebrow: 'MR. CAED 2026 · BOTH IN ONE',
-    title: 'SOY-SOY & NOLAN',
+    title: 'SOY-SOY & AJMAN',
     subtitle: 'FULL BODY · TOGETHER',
-    caption: 'GO SOY SOY, GO NOLAN — GRAB THE MR. CAED 2026 CROWN',
-    alt: 'Louie (Soy-Soy) and Nolan full-body duo portrait — Mr. CAED 2026',
+    caption: 'GO SOY SOY, GO AJMAN — GRAB THE MR. CAED 2026 CROWN',
+    alt: 'Louie (Soy-Soy) and Ajman full-body duo portrait — Mr. CAED 2026',
     defaultImage: duoFullbodyPhoto,
   },
 ];
 
 const MARQUEE_PHRASES = [
-  { text: 'GO SOY SOY, GO NOLAN', Icon: Star, tone: 'primary' },
+  { text: 'GO SOY SOY, GO AJMAN', Icon: Star, tone: 'primary' },
   { text: 'GRAB THE MR. CAED 2026 LOUIE', Icon: Trophy, tone: 'secondary' },
 ];
 const MARQUEE_REPEATS = [0, 1];
@@ -74,20 +76,43 @@ const QUOTES = [
     alt: 'Louie (soy2x) — Mr. CAED 2026',
     ariaLabel: 'Quote from Louie (soy2x)',
     nextTargetId: 'nolan-quote',
-    nextAriaLabel: "Scroll to Nolan's quote",
+    nextAriaLabel: "Scroll to Ajman's quote",
   },
   {
     id: 'nolan-quote',
     person: 'nolan',
     customPhoto: nolanQuotePhoto,
     fullBody: true,
-    eyebrow: 'MR. CAED 2026 · NOLAN',
+    eyebrow: 'MR. CAED 2026 · AJMAN',
     quote: 'COME TO THE DARK ABYSS, AND I WILL LEAD YOU TO VICTORY',
-    author: '-Nolan 2026',
-    alt: 'Nolan — Mr. CAED 2026',
-    ariaLabel: 'Quote from Nolan',
+    author: '-Ajman 2026',
+    alt: 'Ajman — Mr. CAED 2026',
+    ariaLabel: 'Quote from Ajman',
     nextTargetId: 'duo-spotlight',
-    nextAriaLabel: 'Scroll to Louie and Nolan full-body duo section',
+    nextAriaLabel: 'Scroll to Louie and Ajman full-body duo section',
+  },
+];
+
+const JUST_IN_ITEMS = [
+  {
+    id: 'just-in-benhard',
+    badge: 'JUST IN!!!',
+    headline: 'BENHARD AWANON SHOWS SUPPORT FOR LOUIE ESCORPION IN MR. CAED 2026',
+    meta: 'MR. CAED 2026 · SPECIAL SUPPORT',
+    image: benhardSupportPhoto,
+    alt: 'Benhard Awanon showing support for Louie Escorpion in Mr. CAED 2026',
+    nextTargetId: 'just-in-jeo',
+    nextAriaLabel: 'Scroll to Jeo Ong support section',
+  },
+  {
+    id: 'just-in-jeo',
+    badge: 'JUST IN!!!',
+    headline: 'JEO ONG SHOWS SUPPORT FOR AJMAN IN MR CAED 2026',
+    meta: 'MR CAED 2026 · SPECIAL SUPPORT',
+    image: jeoSupportPhoto,
+    alt: 'Jeo Ong showing support for Ajman in Mr CAED 2026',
+    nextTargetId: null,
+    nextAriaLabel: null,
   },
 ];
 
@@ -317,23 +342,109 @@ function DuoSpotlightSection({ needsRotate }) {
       ref={sectionRef}
       id="duo-spotlight"
       className={`duo-section${visible ? ' is-visible' : ''}`}
-      aria-label="Louie (Soy-Soy) and Nolan Full-Body Duo Portrait"
+      aria-label="Louie (Soy-Soy) and Ajman Full-Body Duo Portrait"
     >
       <div className="duo-stage">
         <div className="duo-header">
           <span className="duo-eyebrow">MR. CAED 2026 · BOTH IN ONE</span>
-          <h2 className="duo-title">GO SOY SOY, GO NOLAN</h2>
-          <p className="duo-meta">LOUIE (SOY2X) &amp; NOLAN · 2026</p>
+          <h2 className="duo-title">GO SOY SOY, GO AJMAN</h2>
+          <p className="duo-meta">LOUIE (SOY2X) &amp; AJMAN · 2026</p>
         </div>
 
         <div className="duo-frame">
           <img
             src={duoFullbodyPhoto}
-            alt="Louie (Soy-Soy) and Nolan standing together full-body in Mr. CAED 2026 tuxedos, crowns, and sashes"
+            alt="Louie (Soy-Soy) and Ajman standing together full-body in Mr. CAED 2026 tuxedos, crowns, and sashes"
           />
           <div className="duo-vignette" aria-hidden="true" />
         </div>
       </div>
+
+      <button
+        type="button"
+        className="scroll-cue"
+        aria-label="Scroll to Just In section"
+        onClick={() =>
+          document.getElementById('just-in-benhard')?.scrollIntoView({ behavior: 'smooth' })
+        }
+      >
+        <span className="scroll-cue-line" aria-hidden="true" />
+      </button>
+    </section>
+  );
+}
+
+function JustInSection({ item, needsRotate }) {
+  const sectionRef = useRef(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node) return undefined;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setVisible(true);
+          }
+        }
+      },
+      { threshold: 0.2 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [needsRotate]);
+
+  return (
+    <section
+      ref={sectionRef}
+      id={item.id}
+      className={`justin-section${visible ? ' is-visible' : ''}`}
+      aria-label={`${item.badge} ${item.headline}`}
+    >
+      <div className="justin-stage">
+        <div className="justin-content">
+          <div className="justin-badge">
+            <span className="justin-badge-dot" aria-hidden="true" />
+            <Megaphone variant="outline" size={16} animate="hover" />
+            <span>{item.badge}</span>
+          </div>
+
+          <h2 className="justin-headline">{item.headline}</h2>
+
+          <div className="justin-footer">
+            <span className="justin-footer-line" aria-hidden="true" />
+            <p className="justin-meta">{item.meta}</p>
+          </div>
+        </div>
+
+        <div className="justin-visual">
+          <div className="justin-photo-frame">
+            <img src={item.image} alt={item.alt} />
+            <div className="justin-photo-vignette" aria-hidden="true" />
+          </div>
+        </div>
+      </div>
+
+      {item.nextTargetId ? (
+        <button
+          type="button"
+          className="scroll-cue"
+          aria-label={item.nextAriaLabel}
+          onClick={() =>
+            document.getElementById(item.nextTargetId)?.scrollIntoView({ behavior: 'smooth' })
+          }
+        >
+          <span className="scroll-cue-line" aria-hidden="true" />
+        </button>
+      ) : null}
     </section>
   );
 }
@@ -545,7 +656,7 @@ export default function App() {
         <div className="hero-section">
           <section
             className="hero-carousel"
-            aria-label="Louie, Nolan, and Duo Showcase Slides"
+            aria-label="Louie, Ajman, and Duo Showcase Slides"
             onMouseEnter={() => setIsSlidePaused(true)}
             onMouseLeave={() => setIsSlidePaused(false)}
             onTouchStart={handleTouchStart}
@@ -598,7 +709,7 @@ export default function App() {
 
           <section
             className="marquee-section"
-            aria-label="GO SOY SOY, GO NOLAN — GRAB THE MR. CAED 2026 LOUIE"
+            aria-label="GO SOY SOY, GO AJMAN — GRAB THE MR. CAED 2026 LOUIE"
           >
             <div className="marquee-track">
               <div className="marquee-group">
@@ -665,6 +776,10 @@ export default function App() {
         ))}
 
         <DuoSpotlightSection needsRotate={needsRotate} />
+
+        {JUST_IN_ITEMS.map((item) => (
+          <JustInSection key={item.id} item={item} needsRotate={needsRotate} />
+        ))}
 
         {toastMessage ? (
           <div className="save-toast" role="status" aria-live="polite">
