@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Camera, Megaphone, Phone, Saved, Star, Trophy } from 'jiggicons-react';
+import { Camera, Megaphone, Saved, Star, Trophy } from 'jiggicons-react';
 import defaultSoyPhoto from '../images/soy.jpg';
 import defaultNolanPhoto from '../images/nolan.jpg';
 import louieQuotePhoto from '../images/louie-quote.jpg';
@@ -17,45 +17,13 @@ const DEFAULT_PHOTOS = {
 };
 
 const STORAGE_PREFIX = 'supportsoy2_photo_';
-const SLIDE_INTERVAL_MS = 5000;
 
-const HERO_SLIDES = [
-  {
-    id: 'slide-louie',
-    tabLabel: 'Louie',
-    person: 'soy',
-    layout: 'individual',
-    eyebrow: 'MR. CAED 2026 · INDIVIDUAL',
-    title: 'LOUIE',
-    subtitle: 'SOY-SOY',
-    caption: 'SABE NANG DI AKO NAG-NANAPKEN EH',
-    alt: 'Louie (Soy-Soy) — Mr. CAED 2026',
-    defaultImage: louieQuotePhoto,
-  },
-  {
-    id: 'slide-nolan',
-    tabLabel: 'Ajman',
-    person: 'nolan',
-    layout: 'individual',
-    eyebrow: 'MR. CAED 2026 · INDIVIDUAL',
-    title: 'AJMAN',
-    subtitle: 'LEAD TO VICTORY',
-    caption: 'COME TO THE DARK ABYSS, AND I WILL LEAD YOU TO VICTORY',
-    alt: 'Ajman — Mr. CAED 2026',
-    defaultImage: nolanQuotePhoto,
-  },
-  {
-    id: 'slide-duo',
-    tabLabel: 'Both',
-    person: null,
-    layout: 'duo',
-    eyebrow: 'MR. CAED 2026 · BOTH IN ONE',
-    title: 'SOY-SOY & AJMAN',
-    subtitle: 'FULL BODY · TOGETHER',
-    caption: 'GO SOY SOY, GO AJMAN — GRAB THE MR. CAED 2026 CROWN',
-    alt: 'Louie (Soy-Soy) and Ajman full-body duo portrait — Mr. CAED 2026',
-    defaultImage: duoFullbodyPhoto,
-  },
+const NAV_ITEMS = [
+  { id: 'cheer-marquee', label: 'Cheer' },
+  { id: 'individual-louie', label: 'Louie' },
+  { id: 'individual-ajman', label: 'Ajman' },
+  { id: 'duo-spotlight', label: 'Both' },
+  { id: 'just-in-benhard', label: 'Just In' },
 ];
 
 const MARQUEE_PHRASES = [
@@ -64,32 +32,34 @@ const MARQUEE_PHRASES = [
 ];
 const MARQUEE_REPEATS = [0, 1];
 
-const QUOTES = [
+const INDIVIDUALS = [
   {
-    id: 'louie-quote',
+    id: 'individual-louie',
     person: 'soy',
-    customPhoto: louieQuotePhoto,
-    fullBody: true,
-    eyebrow: 'MR. CAED 2026 · LOUIE',
+    name: 'LOUIE',
+    nickname: 'SOY-SOY',
+    eyebrow: 'MR. CAED 2026 · INDIVIDUAL',
     quote: 'SABE NANG DI AKO NAG-NANAPKEN EH',
     author: '-Louie (soy2x), 2026',
-    alt: 'Louie (soy2x) — Mr. CAED 2026',
-    ariaLabel: 'Quote from Louie (soy2x)',
-    nextTargetId: 'nolan-quote',
-    nextAriaLabel: "Scroll to Ajman's quote",
+    defaultPhoto: louieQuotePhoto,
+    alt: 'Louie (Soy-Soy) — Mr. CAED 2026',
+    ariaLabel: 'Louie (Soy-Soy) full-screen showcase and quote',
+    nextTargetId: 'individual-ajman',
+    nextAriaLabel: 'Scroll to Ajman full-screen showcase',
   },
   {
-    id: 'nolan-quote',
+    id: 'individual-ajman',
     person: 'nolan',
-    customPhoto: nolanQuotePhoto,
-    fullBody: true,
-    eyebrow: 'MR. CAED 2026 · AJMAN',
+    name: 'AJMAN',
+    nickname: 'LEAD TO VICTORY',
+    eyebrow: 'MR. CAED 2026 · INDIVIDUAL',
     quote: 'COME TO THE DARK ABYSS, AND I WILL LEAD YOU TO VICTORY',
     author: '-Ajman 2026',
+    defaultPhoto: nolanQuotePhoto,
     alt: 'Ajman — Mr. CAED 2026',
-    ariaLabel: 'Quote from Ajman',
+    ariaLabel: 'Ajman full-screen showcase and quote',
     nextTargetId: 'duo-spotlight',
-    nextAriaLabel: 'Scroll to Louie and Ajman full-body duo section',
+    nextAriaLabel: 'Scroll to Louie and Ajman both-in-one showcase',
   },
 ];
 
@@ -145,94 +115,11 @@ function readAsDataUrl(file) {
   });
 }
 
-function HeroSlideCard({ slide, isActive, customSrc, isSaving, onSelectFile }) {
-  const inputRef = useRef(null);
-  const cameraRef = useRef(null);
-
-  const imageSrc =
-    slide.layout === 'duo'
-      ? slide.defaultImage
-      : customSrc || slide.defaultImage;
-
-  const handleFileChange = (event) => {
-    const file = event.target.files?.[0];
-    if (file && slide.person) {
-      onSelectFile(slide.person, file);
-    }
-    event.target.value = '';
-  };
-
-  return (
-    <div
-      className={`hero-slide hero-slide--${slide.layout}${isActive ? ' is-active' : ''}`}
-      aria-hidden={!isActive}
-    >
-      <div className="hero-slide-inner">
-        <div className={`hero-slide-media hero-slide-media--${slide.layout}`}>
-          <img
-            src={imageSrc}
-            alt={slide.alt}
-            onError={(e) => {
-              if (e.currentTarget.src !== slide.defaultImage) {
-                e.currentTarget.src = slide.defaultImage;
-              }
-            }}
-          />
-          <div className="hero-slide-vignette" aria-hidden="true" />
-
-          {slide.person ? (
-            <>
-              <button
-                type="button"
-                className={`slide-upload-btn${isSaving ? ' is-saving' : ''}`}
-                aria-label={`Upload custom photo for ${slide.tabLabel}`}
-                title={`Update ${slide.tabLabel}'s local photo`}
-                onClick={() => inputRef.current?.click()}
-                onMouseEnter={() => cameraRef.current?.play?.()}
-              >
-                <Camera ref={cameraRef} variant="outline" size={16} animate="hover" />
-              </button>
-              <input
-                ref={inputRef}
-                className="file-input"
-                type="file"
-                accept="image/*"
-                onChange={handleFileChange}
-              />
-            </>
-          ) : null}
-        </div>
-
-        <div className="hero-slide-copy">
-          <span className="hero-slide-eyebrow">{slide.eyebrow}</span>
-          <h2 className="hero-slide-title">{slide.title}</h2>
-          <p className="hero-slide-subtitle">{slide.subtitle}</p>
-          <p className="hero-slide-caption">{slide.caption}</p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function QuoteSection({
-  id,
-  eyebrow,
-  quote,
-  author,
-  alt,
-  ariaLabel,
-  src,
-  fallbackSrc,
-  fullBody,
-  needsRotate,
-  nextTargetId,
-  nextAriaLabel,
-}) {
-  const sectionRef = useRef(null);
+function useRevealOnScroll(ref) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const node = sectionRef.current;
+    const node = ref.current;
     if (!node) return undefined;
 
     if (typeof IntersectionObserver === 'undefined') {
@@ -248,58 +135,98 @@ function QuoteSection({
           }
         }
       },
-      { threshold: 0.2 }
+      { threshold: 0.16 }
     );
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [needsRotate]);
+  }, [ref]);
+
+  return visible;
+}
+
+function IndividualSection({ item, customSrc, isSaving, onSelectFile }) {
+  const sectionRef = useRef(null);
+  const inputRef = useRef(null);
+  const cameraRef = useRef(null);
+  const visible = useRevealOnScroll(sectionRef);
+
+  const imageSrc = customSrc || item.defaultPhoto;
+
+  const handleFileChange = (event) => {
+    const file = event.target.files?.[0];
+    if (file) onSelectFile(item.person, file);
+    event.target.value = '';
+  };
 
   return (
     <section
       ref={sectionRef}
-      id={id}
-      className={`quote-section${visible ? ' is-visible' : ''}`}
-      aria-label={ariaLabel}
+      id={item.id}
+      className={`individual-section${visible ? ' is-visible' : ''}`}
+      aria-label={item.ariaLabel}
     >
-      <div className="quote-stage">
-        <div className="quote-content">
-          <span className="quote-eyebrow">{eyebrow}</span>
-          <span className="quote-mark" aria-hidden="true">
-            &ldquo;
-          </span>
-          <blockquote className="quote-text">&ldquo;{quote}&rdquo;</blockquote>
-          <div className="quote-author-row">
-            <span className="quote-author-line" aria-hidden="true" />
-            <p className="quote-author">{author}</p>
+      <div className="individual-stage">
+        <div className="individual-content">
+          <span className="section-eyebrow">{item.eyebrow}</span>
+          <div className="individual-name-group">
+            <h2 className="individual-name">{item.name}</h2>
+            <span className="individual-nickname">{item.nickname}</span>
+          </div>
+
+          <div className="individual-quote-wrap">
+            <span className="quote-mark" aria-hidden="true">
+              &ldquo;
+            </span>
+            <blockquote className="quote-text">&ldquo;{item.quote}&rdquo;</blockquote>
+            <div className="quote-author-row">
+              <span className="quote-author-line" aria-hidden="true" />
+              <p className="quote-author">{item.author}</p>
+            </div>
           </div>
         </div>
 
-        <div className="quote-visual" aria-hidden="true">
-          <div
-            className={`quote-portrait-shadow${fullBody ? ' is-full-body' : ''}`}
-          >
+        <div className="individual-visual">
+          <div className="individual-portrait-frame">
             <img
-              src={src || fallbackSrc}
-              alt={alt}
+              src={imageSrc}
+              alt={item.alt}
               onError={(e) => {
-                if (fallbackSrc && e.currentTarget.src !== fallbackSrc) {
-                  e.currentTarget.src = fallbackSrc;
+                if (e.currentTarget.src !== item.defaultPhoto) {
+                  e.currentTarget.src = item.defaultPhoto;
                 }
               }}
             />
-            <div className="quote-portrait-vignette" />
+            <div className="portrait-vignette" aria-hidden="true" />
+
+            <button
+              type="button"
+              className={`photo-upload-btn${isSaving ? ' is-saving' : ''}`}
+              aria-label={`Upload custom photo for ${item.name}`}
+              title={`Update ${item.name}'s local photo`}
+              onClick={() => inputRef.current?.click()}
+              onMouseEnter={() => cameraRef.current?.play?.()}
+            >
+              <Camera ref={cameraRef} variant="outline" size={16} animate="hover" />
+            </button>
+            <input
+              ref={inputRef}
+              className="file-input"
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+            />
           </div>
         </div>
       </div>
 
-      {nextTargetId ? (
+      {item.nextTargetId ? (
         <button
           type="button"
           className="scroll-cue"
-          aria-label={nextAriaLabel}
+          aria-label={item.nextAriaLabel}
           onClick={() =>
-            document.getElementById(nextTargetId)?.scrollIntoView({ behavior: 'smooth' })
+            document.getElementById(item.nextTargetId)?.scrollIntoView({ behavior: 'smooth' })
           }
         >
           <span className="scroll-cue-line" aria-hidden="true" />
@@ -309,33 +236,9 @@ function QuoteSection({
   );
 }
 
-function DuoSpotlightSection({ needsRotate }) {
+function DuoSpotlightSection() {
   const sectionRef = useRef(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const node = sectionRef.current;
-    if (!node) return undefined;
-
-    if (typeof IntersectionObserver === 'undefined') {
-      setVisible(true);
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setVisible(true);
-          }
-        }
-      },
-      { threshold: 0.2 }
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [needsRotate]);
+  const visible = useRevealOnScroll(sectionRef);
 
   return (
     <section
@@ -346,9 +249,9 @@ function DuoSpotlightSection({ needsRotate }) {
     >
       <div className="duo-stage">
         <div className="duo-header">
-          <span className="duo-eyebrow">MR. CAED 2026 · BOTH IN ONE</span>
-          <h2 className="duo-title">GO SOY SOY, GO AJMAN</h2>
-          <p className="duo-meta">LOUIE (SOY2X) &amp; AJMAN · 2026</p>
+          <span className="section-eyebrow">MR. CAED 2026 · BOTH IN ONE</span>
+          <h2 className="duo-title">SOY-SOY &amp; AJMAN</h2>
+          <p className="duo-meta">GO SOY SOY, GO AJMAN · LOUIE (SOY2X) &amp; AJMAN · 2026</p>
         </div>
 
         <div className="duo-frame">
@@ -363,7 +266,7 @@ function DuoSpotlightSection({ needsRotate }) {
       <button
         type="button"
         className="scroll-cue"
-        aria-label="Scroll to Just In section"
+        aria-label="Scroll to Just In support sections"
         onClick={() =>
           document.getElementById('just-in-benhard')?.scrollIntoView({ behavior: 'smooth' })
         }
@@ -374,33 +277,9 @@ function DuoSpotlightSection({ needsRotate }) {
   );
 }
 
-function JustInSection({ item, needsRotate }) {
+function JustInSection({ item }) {
   const sectionRef = useRef(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const node = sectionRef.current;
-    if (!node) return undefined;
-
-    if (typeof IntersectionObserver === 'undefined') {
-      setVisible(true);
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setVisible(true);
-          }
-        }
-      },
-      { threshold: 0.2 }
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [needsRotate]);
+  const visible = useRevealOnScroll(sectionRef);
 
   return (
     <section
@@ -454,19 +333,10 @@ export default function App() {
     soy: readLocalCache('soy'),
     nolan: readLocalCache('nolan'),
   }));
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [isSlidePaused, setIsSlidePaused] = useState(false);
+  const [activeNavId, setActiveNavId] = useState('cheer-marquee');
   const [savingPerson, setSavingPerson] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
-  const [needsRotate, setNeedsRotate] = useState(() =>
-    typeof window !== 'undefined'
-      ? window.matchMedia('(max-width: 767px) and (orientation: portrait)').matches
-      : false
-  );
-
-  const rotatePhoneRef = useRef(null);
   const toastTimerRef = useRef(null);
-  const touchStartXRef = useRef(null);
 
   const showToast = useCallback((message) => {
     setToastMessage(message);
@@ -478,72 +348,45 @@ export default function App() {
     }, 2200);
   }, []);
 
-  // Load any user-uploaded custom overrides from Node.js local storage
   useEffect(() => {
-    let active = true;
-    fetch('/api/photos', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active || !data) return;
-        // Only apply custom uploads if the user explicitly replaced them via the UI
-        // (by default, the polished Mr. CAED 2026 portraits are shown)
-        setUploadedPhotos((prev) => ({
-          soy: prev.soy || '',
-          nolan: prev.nolan || '',
-        }));
-      })
-      .catch(() => {
-        // Static deployment or offline — use bundled portraits
-      });
-
     return () => {
-      active = false;
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     };
   }, []);
 
-  // Auto-advance the hero individual + duo slide animation
+  // Track active section for minimalist top navigation pill
   useEffect(() => {
-    if (needsRotate || isSlidePaused) return undefined;
-    const timer = window.setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, SLIDE_INTERVAL_MS);
-    return () => window.clearInterval(timer);
-  }, [needsRotate, isSlidePaused]);
+    if (typeof IntersectionObserver === 'undefined') return undefined;
 
-  // Sync mobile portrait orientation gate & trigger Jiggicons Phone spring motion
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 767px) and (orientation: portrait)');
-    const update = () => setNeedsRotate(mq.matches);
-    update();
+    const sectionIds = [
+      'cheer-marquee',
+      'individual-louie',
+      'individual-ajman',
+      'duo-spotlight',
+      'just-in-benhard',
+      'just-in-jeo',
+    ];
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
 
-    if (typeof mq.addEventListener === 'function') {
-      mq.addEventListener('change', update);
-    } else if (typeof mq.addListener === 'function') {
-      mq.addListener(update);
-    }
-    window.addEventListener('orientationchange', update);
-    window.addEventListener('resize', update);
+    if (!elements.length) return undefined;
 
-    return () => {
-      if (typeof mq.removeEventListener === 'function') {
-        mq.removeEventListener('change', update);
-      } else if (typeof mq.removeListener === 'function') {
-        mq.removeListener(update);
-      }
-      window.removeEventListener('orientationchange', update);
-      window.removeEventListener('resize', update);
-    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            setActiveNavId(id === 'just-in-jeo' ? 'just-in-benhard' : id);
+          }
+        }
+      },
+      { threshold: 0.45 }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
   }, []);
-
-  useEffect(() => {
-    if (!needsRotate) return undefined;
-    rotatePhoneRef.current?.play?.();
-    const timer = window.setInterval(() => {
-      rotatePhoneRef.current?.play?.();
-    }, 2800);
-    return () => window.clearInterval(timer);
-  }, [needsRotate]);
 
   // Save uploaded image both to Node.js local disk (/api/photos/:person) and localStorage
   const handleSelectFile = useCallback(
@@ -591,126 +434,36 @@ export default function App() {
     [showToast]
   );
 
-  const handleTouchStart = (event) => {
-    touchStartXRef.current = event.touches?.[0]?.clientX ?? null;
-    setIsSlidePaused(true);
-  };
-
-  const handleTouchEnd = (event) => {
-    const startX = touchStartXRef.current;
-    const endX = event.changedTouches?.[0]?.clientX ?? null;
-    if (startX !== null && endX !== null) {
-      const delta = endX - startX;
-      if (Math.abs(delta) > 40) {
-        setActiveSlide((prev) =>
-          delta < 0
-            ? (prev + 1) % HERO_SLIDES.length
-            : (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length
-        );
-      }
-    }
-    touchStartXRef.current = null;
-    setIsSlidePaused(false);
-  };
-
   return (
     <>
-      <div
-        className="rotate-gate"
-        id="rotate-gate"
-        role="dialog"
-        aria-modal="true"
-        aria-hidden={!needsRotate}
-        aria-labelledby="rotate-title"
-        aria-describedby="rotate-desc"
-      >
-        <div
-          className="rotate-icon-wrap"
-          aria-hidden="true"
-          onClick={() => rotatePhoneRef.current?.play?.()}
+      <nav className="floating-nav" aria-label="Page sections">
+        {NAV_ITEMS.map(({ id, label }) => (
+          <button
+            key={id}
+            type="button"
+            className={`floating-nav-btn${activeNavId === id ? ' is-active' : ''}`}
+            onClick={() =>
+              document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+            }
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+
+      <main className="page" id="main-page">
+        {/* Section 1: Dedicated Left-to-Right Kinetic Animation Section */}
+        <section
+          id="cheer-marquee"
+          className="marquee-hero-section"
+          aria-label="GO SOY SOY, GO AJMAN — GRAB THE MR. CAED 2026 LOUIE"
         >
-          <span className="rotate-phone-anim">
-            <Phone
-              ref={rotatePhoneRef}
-              variant="outline"
-              size={38}
-              animate="mount"
-            />
-          </span>
-        </div>
-        <div className="rotate-copy">
-          <h1 className="rotate-title" id="rotate-title">
-            Rotate Your Phone
-          </h1>
-          <p className="rotate-desc" id="rotate-desc">
-            Please turn your device to landscape mode to view this page.
-          </p>
-        </div>
-        <div className="rotate-badge" aria-hidden="true">
-          <span className="rotate-badge-dot" />
-          <span>Landscape Mode</span>
-        </div>
-      </div>
+          <div className="marquee-hero-top">
+            <span className="section-eyebrow">MR. CAED 2026 · OFFICIAL SUPPORT</span>
+            <p className="marquee-hero-sub">LOUIE (SOY-SOY) &amp; AJMAN</p>
+          </div>
 
-      <main className="page" id="main-page" aria-hidden={needsRotate}>
-        <div className="hero-section">
-          <section
-            className="hero-carousel"
-            aria-label="Louie, Ajman, and Duo Showcase Slides"
-            onMouseEnter={() => setIsSlidePaused(true)}
-            onMouseLeave={() => setIsSlidePaused(false)}
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-          >
-            <div className="hero-carousel-viewport">
-              <div
-                className="hero-carousel-track"
-                style={{ transform: `translate3d(-${activeSlide * 100}%, 0, 0)` }}
-              >
-                {HERO_SLIDES.map((slide, idx) => (
-                  <HeroSlideCard
-                    key={slide.id}
-                    slide={slide}
-                    isActive={activeSlide === idx}
-                    customSrc={slide.person ? uploadedPhotos[slide.person] : ''}
-                    isSaving={slide.person ? savingPerson === slide.person : false}
-                    onSelectFile={handleSelectFile}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div className="hero-slide-nav" role="tablist" aria-label="Choose slide">
-              {HERO_SLIDES.map((slide, idx) => {
-                const active = activeSlide === idx;
-                return (
-                  <button
-                    key={slide.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    className={`hero-slide-tab${active ? ' is-active' : ''}`}
-                    onClick={() => setActiveSlide(idx)}
-                  >
-                    <span>{slide.tabLabel}</span>
-                    <span className="hero-slide-progress" aria-hidden="true">
-                      <span
-                        key={active ? `bar-${activeSlide}-${isSlidePaused}` : 'idle'}
-                        className={`hero-slide-progress-fill${
-                          active && !isSlidePaused ? ' is-running' : ''
-                        }${active && isSlidePaused ? ' is-paused' : ''}`}
-                      />
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          <section
-            className="marquee-section"
-            aria-label="GO SOY SOY, GO AJMAN — GRAB THE MR. CAED 2026 LOUIE"
-          >
+          <div className="marquee-band">
             <div className="marquee-track">
               <div className="marquee-group">
                 {MARQUEE_REPEATS.map((repeatIdx) =>
@@ -721,7 +474,7 @@ export default function App() {
                     >
                       {text}
                       <span className="marquee-sep" aria-hidden="true">
-                        <Icon variant="outline" size={28} animate="hover" />
+                        <Icon variant="outline" size={32} animate="hover" />
                       </span>
                     </span>
                   ))
@@ -736,49 +489,82 @@ export default function App() {
                     >
                       {text}
                       <span className="marquee-sep">
-                        <Icon variant="outline" size={28} animate="hover" />
+                        <Icon variant="outline" size={32} animate="hover" />
                       </span>
                     </span>
                   ))
                 )}
               </div>
             </div>
-          </section>
+          </div>
+
+          <div className="marquee-hero-actions">
+            <button
+              type="button"
+              className="hero-jump-btn"
+              onClick={() =>
+                document
+                  .getElementById('individual-louie')
+                  ?.scrollIntoView({ behavior: 'smooth' })
+              }
+            >
+              Louie
+            </button>
+            <button
+              type="button"
+              className="hero-jump-btn"
+              onClick={() =>
+                document
+                  .getElementById('individual-ajman')
+                  ?.scrollIntoView({ behavior: 'smooth' })
+              }
+            >
+              Ajman
+            </button>
+            <button
+              type="button"
+              className="hero-jump-btn hero-jump-btn--primary"
+              onClick={() =>
+                document
+                  .getElementById('duo-spotlight')
+                  ?.scrollIntoView({ behavior: 'smooth' })
+              }
+            >
+              Both Together
+            </button>
+          </div>
 
           <button
             type="button"
             className="scroll-cue"
-            aria-label="Scroll to Louie's quote"
+            aria-label="Scroll to Louie showcase"
             onClick={() =>
-              document.getElementById('louie-quote')?.scrollIntoView({ behavior: 'smooth' })
+              document
+                .getElementById('individual-louie')
+                ?.scrollIntoView({ behavior: 'smooth' })
             }
           >
             <span className="scroll-cue-line" aria-hidden="true" />
           </button>
-        </div>
+        </section>
 
-        {QUOTES.map((item) => (
-          <QuoteSection
+        {/* Sections 2 & 3: Dedicated Full-Screen Individual Showcases (Louie & Ajman) */}
+        {INDIVIDUALS.map((item) => (
+          <IndividualSection
             key={item.id}
-            id={item.id}
-            eyebrow={item.eyebrow}
-            quote={item.quote}
-            author={item.author}
-            alt={item.alt}
-            ariaLabel={item.ariaLabel}
-            src={item.customPhoto || DEFAULT_PHOTOS[item.person]}
-            fallbackSrc={item.customPhoto || DEFAULT_PHOTOS[item.person]}
-            fullBody={item.fullBody}
-            needsRotate={needsRotate}
-            nextTargetId={item.nextTargetId}
-            nextAriaLabel={item.nextAriaLabel}
+            item={item}
+            customSrc={uploadedPhotos[item.person]}
+            isSaving={savingPerson === item.person}
+            onSelectFile={handleSelectFile}
           />
         ))}
 
-        <DuoSpotlightSection needsRotate={needsRotate} />
+        {/* Section 4: Dedicated Full-Screen Both-in-One Duo Showcase */}
+        <DuoSpotlightSection />
 
+        {/* Sections 5 & 6: Breaking Support Sections (Benhard Awanon & Jeo Ong) */}
         {JUST_IN_ITEMS.map((item) => (
-          <JustInSection key={item.id} item={item} needsRotate={needsRotate} />
+          <JustInSection key={item.id} item={item} />
         ))}
 
         {toastMessage ? (
