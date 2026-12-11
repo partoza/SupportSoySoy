@@ -1,0 +1,356 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Camera, Phone, Saved, Star, Trophy } from 'jiggicons-react';
+
+const PEOPLE = [
+  { id: 'soy', label: 'Soy Soy' },
+  { id: 'nolan', label: 'Nolan' },
+];
+
+const STORAGE_PREFIX = 'supportsoy2_photo_';
+const MARQUEE_PHRASES = [
+  { text: 'GO SOY SOY, GO NOLAN', Icon: Star },
+  { text: 'GRAB THE MR. CAED 2026 LOUIE', Icon: Trophy },
+];
+const MARQUEE_REPEATS = [0, 1];
+
+function readLocalCache(person) {
+  try {
+    return window.localStorage.getItem(STORAGE_PREFIX + person) || '';
+  } catch {
+    return '';
+  }
+}
+
+function writeLocalCache(person, value) {
+  try {
+    if (value) {
+      window.localStorage.setItem(STORAGE_PREFIX + person, value);
+    } else {
+      window.localStorage.removeItem(STORAGE_PREFIX + person);
+    }
+  } catch {
+    // Ignore storage quota / privacy errors
+  }
+}
+
+function readAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+    reader.onerror = () => reject(new Error('Failed to read image file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function PortraitCard({ person, label, src, isSaving, onSelectFile }) {
+  const inputRef = useRef(null);
+  const cameraIconRef = useRef(null);
+  const [isDragOver, setIsDragOver] = useState(false);
+
+  const openPicker = () => {
+    inputRef.current?.click();
+  };
+
+  const handleKeyDown = (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openPicker();
+    }
+  };
+
+  const handleChange = (event) => {
+    const file = event.target.files?.[0];
+    if (file) onSelectFile(person, file);
+    event.target.value = '';
+  };
+
+  const handleDragOver = (event) => {
+    event.preventDefault();
+    if (!isDragOver) {
+      setIsDragOver(true);
+      cameraIconRef.current?.play?.();
+    }
+  };
+
+  const handleDragLeave = () => {
+    setIsDragOver(false);
+  };
+
+  const handleDrop = (event) => {
+    event.preventDefault();
+    setIsDragOver(false);
+    const file = event.dataTransfer?.files?.[0];
+    if (file) onSelectFile(person, file);
+  };
+
+  const frameClass = [
+    'portrait-frame',
+    src ? 'has-image' : '',
+    isDragOver ? 'drag-over' : '',
+    isSaving ? 'is-saving' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  return (
+    <div className="portrait-card">
+      <div
+        className={frameClass}
+        role="button"
+        tabIndex={0}
+        aria-label={`Add or change ${label}'s image`}
+        title={`Click or drop an image for ${label}`}
+        onClick={openPicker}
+        onKeyDown={handleKeyDown}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+      >
+        {src ? <img src={src} alt={label} /> : null}
+        <div className="portrait-placeholder">
+          <Camera
+            ref={cameraIconRef}
+            variant="outline"
+            size={24}
+            animate="hover"
+          />
+          <span>Add Photo</span>
+        </div>
+        <input
+          ref={inputRef}
+          className="file-input"
+          type="file"
+          accept="image/*"
+          onChange={handleChange}
+        />
+      </div>
+      <span className="portrait-name">{label}</span>
+    </div>
+  );
+}
+
+export default function App() {
+  const [photos, setPhotos] = useState(() => ({
+    soy: readLocalCache('soy'),
+    nolan: readLocalCache('nolan'),
+  }));
+  const [savingPerson, setSavingPerson] = useState(null);
+  const [toastMessage, setToastMessage] = useState('');
+  const [needsRotate, setNeedsRotate] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(max-width: 767px) and (orientation: portrait)').matches
+      : false
+  );
+
+  const rotatePhoneRef = useRef(null);
+  const toastTimerRef = useRef(null);
+
+  const showToast = useCallback((message) => {
+    setToastMessage(message);
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage('');
+    }, 2200);
+  }, []);
+
+  // Load saved local images from Node.js backend on startup
+  useEffect(() => {
+    let active = true;
+    fetch('/api/photos', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        setPhotos((prev) => ({
+          soy: data.soy?.url || prev.soy || '',
+          nolan: data.nolan?.url || prev.nolan || '',
+        }));
+        if (data.soy?.url) writeLocalCache('soy', data.soy.url);
+        if (data.nolan?.url) writeLocalCache('nolan', data.nolan.url);
+      })
+      .catch(() => {
+        // Fallback to browser localStorage cache if server is unavailable
+      });
+
+    return () => {
+      active = false;
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  // Sync mobile portrait orientation gate & trigger Jiggicons Phone spring motion
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px) and (orientation: portrait)');
+    const update = () => setNeedsRotate(mq.matches);
+    update();
+
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', update);
+    } else if (typeof mq.addListener === 'function') {
+      mq.addListener(update);
+    }
+    window.addEventListener('orientationchange', update);
+    window.addEventListener('resize', update);
+
+    return () => {
+      if (typeof mq.removeEventListener === 'function') {
+        mq.removeEventListener('change', update);
+      } else if (typeof mq.removeListener === 'function') {
+        mq.removeListener(update);
+      }
+      window.removeEventListener('orientationchange', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!needsRotate) return undefined;
+    rotatePhoneRef.current?.play?.();
+    const timer = window.setInterval(() => {
+      rotatePhoneRef.current?.play?.();
+    }, 2800);
+    return () => window.clearInterval(timer);
+  }, [needsRotate]);
+
+  // Save uploaded image both to Node.js local disk (/api/photos/:person) and localStorage
+  const handleSelectFile = useCallback(
+    async (person, file) => {
+      if (!file || !file.type.startsWith('image/')) return;
+      setSavingPerson(person);
+
+      let previewUrl = '';
+      try {
+        previewUrl = await readAsDataUrl(file);
+        if (previewUrl) {
+          setPhotos((prev) => ({ ...prev, [person]: previewUrl }));
+        }
+      } catch {
+        // Continue to server upload even if local preview fails
+      }
+
+      try {
+        const formData = new FormData();
+        formData.append('photo', file);
+
+        const res = await fetch(`/api/photos/${person}`, {
+          method: 'POST',
+          body: formData,
+        });
+
+        if (!res.ok) {
+          throw new Error('Server rejected photo upload');
+        }
+
+        const data = await res.json();
+        const savedUrl = data.photo?.url || previewUrl;
+        setPhotos((prev) => ({ ...prev, [person]: savedUrl }));
+        writeLocalCache(person, savedUrl);
+        showToast(`Saved ${data.photo?.filename || person}`);
+      } catch {
+        if (previewUrl) {
+          writeLocalCache(person, previewUrl);
+          showToast('Saved to browser storage');
+        }
+      } finally {
+        setSavingPerson(null);
+      }
+    },
+    [showToast]
+  );
+
+  return (
+    <>
+      <div
+        className="rotate-gate"
+        id="rotate-gate"
+        role="dialog"
+        aria-modal="true"
+        aria-hidden={!needsRotate}
+        aria-labelledby="rotate-title"
+        aria-describedby="rotate-desc"
+      >
+        <div
+          className="rotate-icon-wrap"
+          aria-hidden="true"
+          onClick={() => rotatePhoneRef.current?.play?.()}
+        >
+          <span className="rotate-phone-anim">
+            <Phone
+              ref={rotatePhoneRef}
+              variant="outline"
+              size={38}
+              animate="mount"
+            />
+          </span>
+        </div>
+        <div className="rotate-copy">
+          <h1 className="rotate-title" id="rotate-title">
+            Rotate Your Phone
+          </h1>
+          <p className="rotate-desc" id="rotate-desc">
+            Please turn your device to landscape mode to view this page.
+          </p>
+        </div>
+        <div className="rotate-badge" aria-hidden="true">
+          <span className="rotate-badge-dot" />
+          <span>Landscape Mode</span>
+        </div>
+      </div>
+
+      <main className="page" id="main-page" aria-hidden={needsRotate}>
+        <section className="portraits" aria-label="Soy Soy and Nolan">
+          {PEOPLE.map(({ id, label }) => (
+            <PortraitCard
+              key={id}
+              person={id}
+              label={label}
+              src={photos[id]}
+              isSaving={savingPerson === id}
+              onSelectFile={handleSelectFile}
+            />
+          ))}
+        </section>
+
+        <section
+          className="marquee-section"
+          aria-label="GO SOY SOY, GO NOLAN — GRAB THE MR. CAED 2026 LOUIE"
+        >
+          <div className="marquee-track">
+            <div className="marquee-group">
+              {MARQUEE_REPEATS.map((repeatIdx) =>
+                MARQUEE_PHRASES.map(({ text, Icon }, phraseIdx) => (
+                  <span className="marquee-item" key={`a-${repeatIdx}-${phraseIdx}`}>
+                    {text}
+                    <span className="marquee-sep" aria-hidden="true">
+                      <Icon variant="outline" size={28} animate="hover" />
+                    </span>
+                  </span>
+                ))
+              )}
+            </div>
+            <div className="marquee-group" aria-hidden="true">
+              {MARQUEE_REPEATS.map((repeatIdx) =>
+                MARQUEE_PHRASES.map(({ text, Icon }, phraseIdx) => (
+                  <span className="marquee-item" key={`b-${repeatIdx}-${phraseIdx}`}>
+                    {text}
+                    <span className="marquee-sep">
+                      <Icon variant="outline" size={28} animate="hover" />
+                    </span>
+                  </span>
+                ))
+              )}
+            </div>
+          </div>
+        </section>
+
+        {toastMessage ? (
+          <div className="save-toast" role="status" aria-live="polite">
+            <Saved variant="outline" size={14} animate="mount" />
+            <span>{toastMessage}</span>
+          </div>
+        ) : null}
+      </main>
+    </>
+  );
+}

@@ -1,0 +1,513 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --fg: #ffffff;
+  --muted: rgba(255, 255, 255, 0.56);
+  --subtle: rgba(255, 255, 255, 0.28);
+  --border: rgba(255, 255, 255, 0.14);
+  --border-hover: rgba(255, 255, 255, 0.38);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overflow-x: hidden;
+}
+
+/* Rotate-to-Landscape Gate (Mobile Portrait Only) */
+.rotate-gate {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background-color: var(--bg);
+  color: var(--fg);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1.5rem;
+  padding:
+    calc(2rem + var(--safe-top))
+    calc(1.75rem + var(--safe-right))
+    calc(2rem + var(--safe-bottom))
+    calc(1.75rem + var(--safe-left));
+}
+
+.rotate-icon-wrap {
+  width: 78px;
+  height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.rotate-phone-anim {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  transform-origin: center;
+  animation: rotatePhoneHint 2.8s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+.rotate-phone-anim svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.rotate-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: 280px;
+}
+
+.rotate-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--fg);
+}
+
+.rotate-desc {
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.rotate-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.rotate-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--fg);
+  animation: pulseDot 1.8s ease-in-out infinite;
+}
+
+@keyframes rotatePhoneHint {
+  0%,
+  18% {
+    transform: rotate(0deg);
+  }
+  48%,
+  78% {
+    transform: rotate(-90deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes pulseDot {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes pageReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes statusPop {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Main Responsive Page */
+.page {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(1rem, 4.5vh, 4rem);
+  gap: clamp(1rem, 4.5dvh, 4rem);
+  padding:
+    calc(clamp(0.85rem, 3.5vh, 3rem) + var(--safe-top))
+    0
+    calc(clamp(0.85rem, 3.5vh, 3rem) + var(--safe-bottom))
+    0;
+  animation: pageReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Minimalist Portrait Pair */
+.portraits {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(0.85rem, 3vw, 2.5rem);
+  padding-left: calc(clamp(1rem, 4vw, 2.5rem) + var(--safe-left));
+  padding-right: calc(clamp(1rem, 4vw, 2.5rem) + var(--safe-right));
+  width: 100%;
+  max-width: 760px;
+}
+
+.portrait-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.45rem, 1.6vh, 0.9rem);
+  gap: clamp(0.45rem, 1.6dvh, 0.9rem);
+  width: min(clamp(92px, 24vw, 250px), 30vh);
+  width: min(clamp(92px, 24vw, 250px), 30dvh);
+  flex-shrink: 0;
+}
+
+.portrait-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: clamp(10px, 1.8vw, 16px);
+  overflow: hidden;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: border-color 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.portrait-frame:hover,
+.portrait-frame:focus-visible,
+.portrait-frame.drag-over {
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.portrait-frame.is-saving {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.portrait-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.portrait-frame.has-image img {
+  opacity: 1;
+}
+
+.portrait-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.35rem, 1vh, 0.65rem);
+  color: var(--muted);
+  text-align: center;
+  padding: 0.65rem;
+  transition: opacity 0.25s ease, color 0.25s ease;
+  pointer-events: none;
+}
+
+.portrait-frame:hover .portrait-placeholder,
+.portrait-frame:focus-visible .portrait-placeholder {
+  color: var(--fg);
+}
+
+.portrait-frame.has-image .portrait-placeholder {
+  opacity: 0;
+}
+
+.portrait-placeholder svg {
+  width: clamp(20px, 2.5vw, 26px);
+  height: clamp(20px, 2.5vw, 26px);
+  display: block;
+}
+
+.portrait-placeholder span {
+  font-size: clamp(0.58rem, 1.3vw, 0.72rem);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.portrait-name {
+  font-size: clamp(0.62rem, 1.4vh, 0.78rem);
+  font-size: clamp(0.62rem, 1.4dvh, 0.78rem);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.file-input {
+  display: none;
+}
+
+/* Minimalist Transient Save Toast */
+.save-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1rem + var(--safe-bottom));
+  transform: translate3d(-50%, 0, 0);
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background-color: rgba(10, 10, 10, 0.92);
+  color: var(--fg);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+  animation: statusPop 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.save-toast svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+/* Left-to-Right Kinetic Text Marquee */
+.marquee-section {
+  width: 100%;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: clamp(0.7rem, 2.8vh, 2.5rem) 0;
+  padding: clamp(0.7rem, 2.8dvh, 2.5rem) 0;
+  overflow: hidden;
+  position: relative;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000000 7%,
+    #000000 93%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000000 7%,
+    #000000 93%,
+    transparent 100%
+  );
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: scrollLeftToRight 26s linear infinite;
+}
+
+.marquee-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  font-size: clamp(1.9rem, min(7.5vw, 14vh), 7rem);
+  font-size: clamp(1.9rem, min(7.5vw, 14dvh), 7rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  color: var(--fg);
+  user-select: none;
+}
+
+.marquee-sep {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 clamp(1.25rem, 3.6vw, 3.25rem);
+  width: 0.42em;
+  height: 0.42em;
+  color: var(--subtle);
+  flex-shrink: 0;
+}
+
+.marquee-sep svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes scrollLeftToRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Mobile Phone in Portrait: Show Rotate Instruction Before Page Appears */
+@media screen and (max-width: 767px) and (orientation: portrait) {
+  .rotate-gate {
+    display: flex;
+  }
+
+  .page {
+    display: none;
+  }
+}
+
+/* Compact Mobile Landscape Optimization (Phones Held Horizontally) */
+@media screen and (max-height: 520px) and (orientation: landscape) {
+  .page {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    gap: clamp(0.65rem, 3.2vh, 1.35rem);
+    gap: clamp(0.65rem, 3.2dvh, 1.35rem);
+    padding-top: calc(0.65rem + var(--safe-top));
+    padding-bottom: calc(0.65rem + var(--safe-bottom));
+  }
+
+  .portraits {
+    gap: clamp(1rem, 4vw, 2rem);
+  }
+
+  .portrait-card {
+    width: min(clamp(78px, 16vw, 150px), 32vh);
+    width: min(clamp(78px, 16vw, 150px), 32dvh);
+    gap: 0.35rem;
+  }
+
+  .portrait-frame {
+    border-radius: 10px;
+  }
+
+  .marquee-section {
+    padding: clamp(0.55rem, 2.4vh, 1.1rem) 0;
+    padding: clamp(0.55rem, 2.4dvh, 1.1rem) 0;
+  }
+
+  .marquee-item {
+    font-size: clamp(1.75rem, 15vh, 4.25rem);
+    font-size: clamp(1.75rem, 15dvh, 4.25rem);
+  }
+
+  .marquee-track {
+    animation-duration: 20s;
+  }
+}
+
+/* Ultra-Short Mobile Landscape (Small Phones with Browser Bars Visible) */
+@media screen and (max-height: 350px) and (orientation: landscape) {
+  .portrait-card {
+    width: min(84px, 28vh);
+    width: min(84px, 28dvh);
+  }
+
+  .portrait-frame {
+    aspect-ratio: 1 / 1;
+  }
+
+  .portrait-placeholder span {
+    display: none;
+  }
+}
+
+/* Large & Ultrawide Screens */
+@media screen and (min-width: 1600px) {
+  .portraits {
+    max-width: 900px;
+  }
+
+  .portrait-card {
+    width: min(280px, 32vh);
+    width: min(280px, 32dvh);
+  }
+
+  .marquee-track {
+    animation-duration: 30s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation-duration: 45s;
+  }
+
+  .rotate-phone-anim {
+    animation: none;
+    transform: rotate(-90deg);
+  }
+
+  .rotate-badge-dot {
+    animation: none;
+  }
+}
