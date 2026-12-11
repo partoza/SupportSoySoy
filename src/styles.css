@@ -494,9 +494,9 @@ body,
 .quote-stage {
   position: relative;
   width: 100%;
-  max-width: 1080px;
+  max-width: 1200px;
   display: grid;
-  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.92fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
   align-items: center;
   gap: clamp(1rem, 3vw, 2.5rem);
   background: radial-gradient(
@@ -519,7 +519,7 @@ body,
 }
 
 .quote-mark {
-  font-size: clamp(2rem, min(4.5vw, 8vh), 4rem);
+  font-size: clamp(2.2rem, min(5vw, 8.5vh), 4.5rem);
   font-weight: 800;
   line-height: 0.7;
   color: rgba(255, 255, 255, 0.22);
@@ -530,11 +530,12 @@ body,
 }
 
 .quote-text {
-  font-size: clamp(1.35rem, min(3.8vw, 7vh), 3.35rem);
-  font-size: clamp(1.35rem, min(3.8vw, 7dvh), 3.35rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.18;
+  font-size: clamp(1.8rem, min(4.9vw, 9.5vh), 4.65rem);
+  font-size: clamp(1.8rem, min(4.9vw, 9.5dvh), 4.65rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  text-transform: uppercase;
   color: var(--fg);
   text-shadow:
     0 8px 30px rgba(0, 0, 0, 0.95),
@@ -708,7 +709,7 @@ body,
   }
 
   .quote-stage {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr);
     gap: clamp(0.75rem, 2.5vw, 1.75rem);
   }
 
@@ -723,8 +724,9 @@ body,
   }
 
   .quote-text {
-    font-size: clamp(1.1rem, 6.2vh, 2.15rem);
-    font-size: clamp(1.1rem, 6.2dvh, 2.15rem);
+    font-size: clamp(1.4rem, 8.2vh, 2.85rem);
+    font-size: clamp(1.4rem, 8.2dvh, 2.85rem);
+    line-height: 1.06;
   }
 
   .quote-author {
@@ -779,7 +781,11 @@ body,
   }
 
   .quote-stage {
-    max-width: 1240px;
+    max-width: 1360px;
+  }
+
+  .quote-text {
+    font-size: clamp(3.5rem, 5.2vw, 5.4rem);
   }
 }
 

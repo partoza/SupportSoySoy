@@ -17,7 +17,7 @@ const QUOTES = [
   {
     id: 'louie-quote',
     person: 'soy',
-    quote: 'Nothing Last Forever, We Can Change the Future.',
+    quote: 'NOTHING LAST FOREVER, WE CAN CHANGE THE FUTURE.',
     author: '-Louie (soy2x), 2026',
     alt: 'Louie (soy2x)',
     ariaLabel: 'Quote from Louie (soy2x)',
@@ -27,7 +27,7 @@ const QUOTES = [
   {
     id: 'nolan-quote',
     person: 'nolan',
-    quote: 'Come to the Dark Abyss, and I will lead you to victory',
+    quote: 'COME TO THE DARK ABYSS, AND I WILL LEAD YOU TO VICTORY',
     author: '-Nolan 2026',
     alt: 'Nolan',
     ariaLabel: 'Quote from Nolan',
