@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Camera, Phone, Saved, Star, Trophy } from 'jiggicons-react';
 import defaultSoyPhoto from '../images/soy.jpg';
 import defaultNolanPhoto from '../images/nolan.jpg';
+import louieQuotePhoto from '../images/louie-quote.jpg';
 
 const DEFAULT_PHOTOS = {
   soy: defaultSoyPhoto,
@@ -17,9 +18,11 @@ const QUOTES = [
   {
     id: 'louie-quote',
     person: 'soy',
+    customPhoto: louieQuotePhoto,
+    fullBody: true,
     quote: 'NOTHING LAST FOREVER, WE CAN CHANGE THE FUTURE.',
     author: '-Louie (soy2x), 2026',
-    alt: 'Louie (soy2x)',
+    alt: 'Louie (soy2x) — Mr. CAED 2026',
     ariaLabel: 'Quote from Louie (soy2x)',
     nextTargetId: 'nolan-quote',
     nextAriaLabel: "Scroll to Nolan's quote",
@@ -27,6 +30,8 @@ const QUOTES = [
   {
     id: 'nolan-quote',
     person: 'nolan',
+    customPhoto: null,
+    fullBody: false,
     quote: 'COME TO THE DARK ABYSS, AND I WILL LEAD YOU TO VICTORY',
     author: '-Nolan 2026',
     alt: 'Nolan',
@@ -178,6 +183,7 @@ function QuoteSection({
   ariaLabel,
   src,
   fallbackSrc,
+  fullBody,
   needsRotate,
   nextTargetId,
   nextAriaLabel,
@@ -228,7 +234,9 @@ function QuoteSection({
         </div>
 
         <div className="quote-visual" aria-hidden="true">
-          <div className="quote-portrait-shadow">
+          <div
+            className={`quote-portrait-shadow${fullBody ? ' is-full-body' : ''}`}
+          >
             <img
               src={src || fallbackSrc}
               alt={alt}
@@ -495,8 +503,9 @@ export default function App() {
             author={item.author}
             alt={item.alt}
             ariaLabel={item.ariaLabel}
-            src={photos[item.person]}
-            fallbackSrc={DEFAULT_PHOTOS[item.person]}
+            src={item.customPhoto || photos[item.person]}
+            fallbackSrc={item.customPhoto || DEFAULT_PHOTOS[item.person]}
+            fullBody={item.fullBody}
             needsRotate={needsRotate}
             nextTargetId={item.nextTargetId}
             nextAriaLabel={item.nextAriaLabel}
