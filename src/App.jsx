@@ -1,5 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Camera, Phone, Saved, Star, Trophy } from 'jiggicons-react';
+import defaultSoyPhoto from '../images/soy.jpg';
+import defaultNolanPhoto from '../images/nolan.jpg';
+
+const DEFAULT_PHOTOS = {
+  soy: defaultSoyPhoto,
+  nolan: defaultNolanPhoto,
+};
 
 const PEOPLE = [
   { id: 'soy', label: 'Soy Soy' },
@@ -106,7 +113,18 @@ function PortraitCard({ person, label, src, isSaving, onSelectFile }) {
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
       >
-        {src ? <img src={src} alt={label} /> : null}
+        {src ? (
+          <img
+            src={src}
+            alt={label}
+            onError={(e) => {
+              const fallback = DEFAULT_PHOTOS[person];
+              if (fallback && e.currentTarget.src !== fallback) {
+                e.currentTarget.src = fallback;
+              }
+            }}
+          />
+        ) : null}
         <div className="portrait-placeholder">
           <Camera
             ref={cameraIconRef}
@@ -131,8 +149,8 @@ function PortraitCard({ person, label, src, isSaving, onSelectFile }) {
 
 export default function App() {
   const [photos, setPhotos] = useState(() => ({
-    soy: readLocalCache('soy'),
-    nolan: readLocalCache('nolan'),
+    soy: readLocalCache('soy') || DEFAULT_PHOTOS.soy,
+    nolan: readLocalCache('nolan') || DEFAULT_PHOTOS.nolan,
   }));
   const [savingPerson, setSavingPerson] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
