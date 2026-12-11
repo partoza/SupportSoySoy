@@ -162,6 +162,8 @@ export default function App() {
 
   const rotatePhoneRef = useRef(null);
   const toastTimerRef = useRef(null);
+  const quoteSectionRef = useRef(null);
+  const [quoteVisible, setQuoteVisible] = useState(false);
 
   const showToast = useCallback((message) => {
     setToastMessage(message);
@@ -229,6 +231,31 @@ export default function App() {
       rotatePhoneRef.current?.play?.();
     }, 2800);
     return () => window.clearInterval(timer);
+  }, [needsRotate]);
+
+  // Trigger smooth reveal animation when Louie's quote section enters view
+  useEffect(() => {
+    const node = quoteSectionRef.current;
+    if (!node) return undefined;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      setQuoteVisible(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setQuoteVisible(true);
+          }
+        }
+      },
+      { threshold: 0.2 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
   }, [needsRotate]);
 
   // Save uploaded image both to Node.js local disk (/api/photos/:person) and localStorage
@@ -317,47 +344,94 @@ export default function App() {
       </div>
 
       <main className="page" id="main-page" aria-hidden={needsRotate}>
-        <section className="portraits" aria-label="Soy Soy and Nolan">
-          {PEOPLE.map(({ id, label }) => (
-            <PortraitCard
-              key={id}
-              person={id}
-              label={label}
-              src={photos[id]}
-              isSaving={savingPerson === id}
-              onSelectFile={handleSelectFile}
-            />
-          ))}
-        </section>
+        <div className="hero-section">
+          <section className="portraits" aria-label="Soy Soy and Nolan">
+            {PEOPLE.map(({ id, label }) => (
+              <PortraitCard
+                key={id}
+                person={id}
+                label={label}
+                src={photos[id]}
+                isSaving={savingPerson === id}
+                onSelectFile={handleSelectFile}
+              />
+            ))}
+          </section>
+
+          <section
+            className="marquee-section"
+            aria-label="GO SOY SOY, GO NOLAN — GRAB THE MR. CAED 2026 LOUIE"
+          >
+            <div className="marquee-track">
+              <div className="marquee-group">
+                {MARQUEE_REPEATS.map((repeatIdx) =>
+                  MARQUEE_PHRASES.map(({ text, Icon }, phraseIdx) => (
+                    <span className="marquee-item" key={`a-${repeatIdx}-${phraseIdx}`}>
+                      {text}
+                      <span className="marquee-sep" aria-hidden="true">
+                        <Icon variant="outline" size={28} animate="hover" />
+                      </span>
+                    </span>
+                  ))
+                )}
+              </div>
+              <div className="marquee-group" aria-hidden="true">
+                {MARQUEE_REPEATS.map((repeatIdx) =>
+                  MARQUEE_PHRASES.map(({ text, Icon }, phraseIdx) => (
+                    <span className="marquee-item" key={`b-${repeatIdx}-${phraseIdx}`}>
+                      {text}
+                      <span className="marquee-sep">
+                        <Icon variant="outline" size={28} animate="hover" />
+                      </span>
+                    </span>
+                  ))
+                )}
+              </div>
+            </div>
+          </section>
+
+          <button
+            type="button"
+            className="scroll-cue"
+            aria-label="Scroll to Louie's quote"
+            onClick={() =>
+              quoteSectionRef.current?.scrollIntoView({ behavior: 'smooth' })
+            }
+          >
+            <span className="scroll-cue-line" aria-hidden="true" />
+          </button>
+        </div>
 
         <section
-          className="marquee-section"
-          aria-label="GO SOY SOY, GO NOLAN — GRAB THE MR. CAED 2026 LOUIE"
+          ref={quoteSectionRef}
+          id="louie-quote"
+          className={`quote-section${quoteVisible ? ' is-visible' : ''}`}
+          aria-label="Quote from Louie (soy2x)"
         >
-          <div className="marquee-track">
-            <div className="marquee-group">
-              {MARQUEE_REPEATS.map((repeatIdx) =>
-                MARQUEE_PHRASES.map(({ text, Icon }, phraseIdx) => (
-                  <span className="marquee-item" key={`a-${repeatIdx}-${phraseIdx}`}>
-                    {text}
-                    <span className="marquee-sep" aria-hidden="true">
-                      <Icon variant="outline" size={28} animate="hover" />
-                    </span>
-                  </span>
-                ))
-              )}
+          <div className="quote-stage">
+            <div className="quote-content">
+              <span className="quote-mark" aria-hidden="true">
+                &ldquo;
+              </span>
+              <blockquote className="quote-text">
+                &ldquo;Nothing Last Forever, We Can Change the Future.&rdquo;
+              </blockquote>
+              <p className="quote-author">-Louie (soy2x), 2026</p>
             </div>
-            <div className="marquee-group" aria-hidden="true">
-              {MARQUEE_REPEATS.map((repeatIdx) =>
-                MARQUEE_PHRASES.map(({ text, Icon }, phraseIdx) => (
-                  <span className="marquee-item" key={`b-${repeatIdx}-${phraseIdx}`}>
-                    {text}
-                    <span className="marquee-sep">
-                      <Icon variant="outline" size={28} animate="hover" />
-                    </span>
-                  </span>
-                ))
-              )}
+
+            <div className="quote-visual" aria-hidden="true">
+              <div className="quote-portrait-shadow">
+                <img
+                  src={photos.soy || DEFAULT_PHOTOS.soy}
+                  alt="Louie (soy2x)"
+                  onError={(e) => {
+                    if (e.currentTarget.src !== DEFAULT_PHOTOS.soy) {
+                      e.currentTarget.src = DEFAULT_PHOTOS.soy;
+                    }
+                  }}
+                />
+                <div className="quote-portrait-vignette" />
+              </div>
             </div>
           </div>
         </section>
