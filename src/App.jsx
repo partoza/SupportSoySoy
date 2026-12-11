@@ -3,6 +3,7 @@ import { Camera, Phone, Saved, Star, Trophy } from 'jiggicons-react';
 import defaultSoyPhoto from '../images/soy.jpg';
 import defaultNolanPhoto from '../images/nolan.jpg';
 import louieQuotePhoto from '../images/louie-quote.jpg';
+import nolanQuotePhoto from '../images/nolan-quote.jpg';
 
 const DEFAULT_PHOTOS = {
   soy: defaultSoyPhoto,
@@ -30,11 +31,11 @@ const QUOTES = [
   {
     id: 'nolan-quote',
     person: 'nolan',
-    customPhoto: null,
-    fullBody: false,
+    customPhoto: nolanQuotePhoto,
+    fullBody: true,
     quote: 'COME TO THE DARK ABYSS, AND I WILL LEAD YOU TO VICTORY',
     author: '-Nolan 2026',
-    alt: 'Nolan',
+    alt: 'Nolan — Mr. CAED 2026',
     ariaLabel: 'Quote from Nolan',
     nextTargetId: null,
     nextAriaLabel: null,
